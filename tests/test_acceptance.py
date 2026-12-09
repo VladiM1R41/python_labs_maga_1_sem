@@ -60,6 +60,7 @@ def test_invalid_json(value: str) -> None:
         ({"schema_version": True}, "schema_version"),
         ({"template_id": " "}, "template_id"),
         ({"code": 10}, "code"),
+        ({"code": "\ud800"}, "code"),
         ({"text": " ", "code": "\n"}, "text/code"),
         ({"ai_declaration": {"used": False}}, "ai_declaration.tool"),
         ({"ai_declaration": {"used": False, "tool": None, "purpose": None,

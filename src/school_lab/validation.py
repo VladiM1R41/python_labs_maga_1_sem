@@ -1,11 +1,11 @@
 from datetime import datetime
-from typing import Self
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, ValidationError, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, ValidationError, field_validator, model_validator
 from pydantic_core import PydanticCustomError
 
 from .acceptance import SubmissionService
-from .errors import SubmissionError
+from .errors import ErrorCode, SubmissionError
 from .models import AIDeclaration, Acceptance, Submission
 
 
@@ -13,10 +13,21 @@ class StrictInput(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
 
 
+def _validate_utf8(value: str) -> str:
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise PydanticCustomError("invalid_unicode", "Строка не представима в UTF-8") from exc
+    return value
+
+
+JsonString = Annotated[str, AfterValidator(_validate_utf8)]
+
+
 class DeclarationInput(StrictInput):
     used: bool
-    tool: str | None
-    purpose: str | None
+    tool: JsonString | None
+    purpose: JsonString | None
     verified_by_student: bool
 
     @field_validator("tool", "purpose")
@@ -35,13 +46,13 @@ class DeclarationInput(StrictInput):
 
 class SubmissionInput(StrictInput):
     schema_version: int
-    submission_id: str
-    student_id: str
-    assignment_id: str
-    submitted_at: str
-    text: str
-    code: str
-    template_id: str | None
+    submission_id: JsonString
+    student_id: JsonString
+    assignment_id: JsonString
+    submitted_at: JsonString
+    text: JsonString
+    code: JsonString
+    template_id: JsonString | None
     ai_declaration: DeclarationInput
 
     @field_validator("schema_version")
@@ -103,7 +114,7 @@ def parse_submission(raw: object) -> Submission:
         field = ".".join(map(str, issue["loc"])) or "submission"
         if issue_type == "missing_content":
             field = "text/code"
-        code = "unsupported_version" if issue_type == "unsupported_version" else "schema_error"
+        code: ErrorCode = "unsupported_version" if issue_type == "unsupported_version" else "schema_error"
         message = {
             "missing": "Обязательное поле отсутствует",
             "extra_forbidden": "Неизвестное поле не допускается",
