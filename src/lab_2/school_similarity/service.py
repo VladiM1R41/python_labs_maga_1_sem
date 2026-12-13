@@ -21,6 +21,8 @@ class SearchResult:
 class SimilarityService:
     def __init__(self, documents: Mapping[str, Document],
                  source: CandidateSource | None = None, threshold: float | None = None) -> None:
+        if threshold is not None and not 0 <= threshold <= 1.000001:
+            raise ValueError("Недопустимый порог проверки")
         self.documents = documents
         self.source = source
         self.threshold = threshold

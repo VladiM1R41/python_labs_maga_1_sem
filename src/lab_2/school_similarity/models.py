@@ -16,7 +16,6 @@ class Document:
     content_hash: str
     config_hash: str
     analyzer_version: str
-    # Ключи образуют множество признаков, значение хранит первое вхождение.
     positions: Mapping[Gram, Span]
     template_ranges: tuple[Span, ...]
     error: str | None = None

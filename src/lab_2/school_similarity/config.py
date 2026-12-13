@@ -1,4 +1,5 @@
 from dataclasses import asdict, dataclass
+from functools import cached_property
 from pathlib import Path
 
 from pydantic import Field
@@ -14,14 +15,14 @@ class Settings(StrictInput):
     extra_templates: dict[str, list[str]] = Field(default_factory=dict)
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class Config:
     templates: tuple[str, ...] = ()
     template_version: str = "1"
     analyzer_version: str = "token-jaccard-1"
     n: int = 3
 
-    @property
+    @cached_property
     def digest(self) -> str:
         return stable_hash(asdict(self))
 
