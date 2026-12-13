@@ -4,6 +4,8 @@
 
 Цель работы — реализовать приём учебных сдач и подключение анализаторов через общий контракт.
 
+[Инструкция по запуску](README.md) · [Исходники](../src/lab_1/school_lab/) · [Тесты](../tests/) · [Использование ИИ](AI_USAGE.md)
+
 ## Выполненные требования
 
 | Этап | Результат |
@@ -16,7 +18,7 @@ Pydantic проверяет вход во время выполнения. Ан�
 
 ## Воспроизведение
 
-Команды для Windows PowerShell выполняются из корня проекта.
+Откройте Windows PowerShell в [корне проекта](../). Для чистой установки используйте новый каталог `.venv-clean`. После установки проверка выполняется из временного каталога, чтобы убедиться в доступности установленного пакета за пределами проекта.
 
 ```powershell
 $labRoot = (Get-Location).Path
@@ -26,6 +28,7 @@ $labPython = Join-Path $labRoot '.venv-clean\Scripts\python.exe'
 & $labPython -m pip check
 Push-Location -LiteralPath ([IO.Path]::GetTempPath())
 try {
+    & $labPython -c "import school_lab; print(school_lab.__file__)"
     & $labPython -m pytest -q (Join-Path $labRoot 'tests')
     & $labPython -X utf8 -m school_lab.demo --data-dir (Join-Path $labRoot 'data')
 }
@@ -53,7 +56,7 @@ finally { Pop-Location }
 | Первый импорт 12 сдач | 0,990 · 0,917 · 0,846 · 0,883 · 0,853 | **0,883** |
 | Создание и проверка 24 отчётов | 2,356 · 2,177 · 2,193 · 2,342 · 2,213 | **2,213** |
 
-Команда для повторения замера из корня проекта в том же окружении PowerShell.
+Чтобы повторить замеры, выполните следующий блок в том же сеансе PowerShell после команд из раздела «Воспроизведение». Переменная `$labPython` содержит путь к интерпретатору проверенного окружения.
 
 ```powershell
 @'

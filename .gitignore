@@ -5,3 +5,8 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+# Локальные задания и материалы лекций
+/ЛР_*.md
+/Лекция.ipynb
+/notebook.ipynb
