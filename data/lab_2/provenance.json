@@ -1,0 +1,290 @@
+[
+  {
+    "submission_id": "lab2-001",
+    "assignment_id": "squares",
+    "family_id": "f01",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "ЛР1, sub-001 (учебный пример)"
+  },
+  {
+    "submission_id": "lab2-002",
+    "assignment_id": "squares",
+    "family_id": "f01",
+    "parent_id": "lab2-001",
+    "transformation": "копия",
+    "origin": "ЛР1, sub-001 (учебный пример)"
+  },
+  {
+    "submission_id": "lab2-003",
+    "assignment_id": "squares",
+    "family_id": "f01",
+    "parent_id": "lab2-001",
+    "transformation": "переименование",
+    "origin": "ЛР1, sub-001 (учебный пример)"
+  },
+  {
+    "submission_id": "lab2-004",
+    "assignment_id": "squares",
+    "family_id": "f02",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "синтетическое семейство f02"
+  },
+  {
+    "submission_id": "lab2-005",
+    "assignment_id": "squares",
+    "family_id": "f02",
+    "parent_id": "lab2-004",
+    "transformation": "формат",
+    "origin": "синтетическое семейство f02"
+  },
+  {
+    "submission_id": "lab2-006",
+    "assignment_id": "squares",
+    "family_id": "f02",
+    "parent_id": "lab2-004",
+    "transformation": "переименование",
+    "origin": "синтетическое семейство f02"
+  },
+  {
+    "submission_id": "lab2-007",
+    "assignment_id": "squares",
+    "family_id": "f03",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "синтетическое семейство f03"
+  },
+  {
+    "submission_id": "lab2-008",
+    "assignment_id": "squares",
+    "family_id": "f03",
+    "parent_id": "lab2-007",
+    "transformation": "копия",
+    "origin": "синтетическое семейство f03"
+  },
+  {
+    "submission_id": "lab2-009",
+    "assignment_id": "squares",
+    "family_id": "f03",
+    "parent_id": "lab2-007",
+    "transformation": "замена while на for",
+    "origin": "синтетическое семейство f03"
+  },
+  {
+    "submission_id": "lab2-010",
+    "assignment_id": "squares",
+    "family_id": "f04",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "синтетическое семейство f04"
+  },
+  {
+    "submission_id": "lab2-011",
+    "assignment_id": "squares",
+    "family_id": "f04",
+    "parent_id": "lab2-010",
+    "transformation": "формат",
+    "origin": "синтетическое семейство f04"
+  },
+  {
+    "submission_id": "lab2-012",
+    "assignment_id": "squares",
+    "family_id": "f04",
+    "parent_id": "lab2-010",
+    "transformation": "генератор вместо map",
+    "origin": "синтетическое семейство f04"
+  },
+  {
+    "submission_id": "lab2-013",
+    "assignment_id": "squares",
+    "family_id": "f05",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "синтетическое семейство f05"
+  },
+  {
+    "submission_id": "lab2-014",
+    "assignment_id": "squares",
+    "family_id": "f05",
+    "parent_id": "lab2-013",
+    "transformation": "формат",
+    "origin": "синтетическое семейство f05"
+  },
+  {
+    "submission_id": "lab2-015",
+    "assignment_id": "squares",
+    "family_id": "f05",
+    "parent_id": "lab2-013",
+    "transformation": "списковое включение",
+    "origin": "синтетическое семейство f05"
+  },
+  {
+    "submission_id": "lab2-016",
+    "assignment_id": "squares",
+    "family_id": "f06",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "синтетическое семейство f06"
+  },
+  {
+    "submission_id": "lab2-017",
+    "assignment_id": "squares",
+    "family_id": "f06",
+    "parent_id": "lab2-016",
+    "transformation": "копия",
+    "origin": "синтетическое семейство f06"
+  },
+  {
+    "submission_id": "lab2-018",
+    "assignment_id": "squares",
+    "family_id": "f06",
+    "parent_id": "lab2-016",
+    "transformation": "замена умножения степенью",
+    "origin": "синтетическое семейство f06"
+  },
+  {
+    "submission_id": "lab2-019",
+    "assignment_id": "vowels",
+    "family_id": "f07",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "синтетическое семейство f07"
+  },
+  {
+    "submission_id": "lab2-020",
+    "assignment_id": "vowels",
+    "family_id": "f07",
+    "parent_id": "lab2-019",
+    "transformation": "формат",
+    "origin": "синтетическое семейство f07"
+  },
+  {
+    "submission_id": "lab2-021",
+    "assignment_id": "vowels",
+    "family_id": "f07",
+    "parent_id": "lab2-019",
+    "transformation": "переименование",
+    "origin": "синтетическое семейство f07"
+  },
+  {
+    "submission_id": "lab2-022",
+    "assignment_id": "vowels",
+    "family_id": "f08",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "синтетическое семейство f08"
+  },
+  {
+    "submission_id": "lab2-023",
+    "assignment_id": "vowels",
+    "family_id": "f08",
+    "parent_id": "lab2-022",
+    "transformation": "копия",
+    "origin": "синтетическое семейство f08"
+  },
+  {
+    "submission_id": "lab2-024",
+    "assignment_id": "vowels",
+    "family_id": "f08",
+    "parent_id": "lab2-022",
+    "transformation": "нормализация регистра",
+    "origin": "синтетическое семейство f08"
+  },
+  {
+    "submission_id": "lab2-025",
+    "assignment_id": "vowels",
+    "family_id": "f09",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "синтетическое семейство f09"
+  },
+  {
+    "submission_id": "lab2-026",
+    "assignment_id": "vowels",
+    "family_id": "f09",
+    "parent_id": "lab2-025",
+    "transformation": "формат",
+    "origin": "синтетическое семейство f09"
+  },
+  {
+    "submission_id": "lab2-027",
+    "assignment_id": "vowels",
+    "family_id": "f09",
+    "parent_id": "lab2-025",
+    "transformation": "нормализация до поиска",
+    "origin": "синтетическое семейство f09"
+  },
+  {
+    "submission_id": "lab2-028",
+    "assignment_id": "vowels",
+    "family_id": "f10",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "синтетическое семейство f10"
+  },
+  {
+    "submission_id": "lab2-029",
+    "assignment_id": "vowels",
+    "family_id": "f10",
+    "parent_id": "lab2-028",
+    "transformation": "копия",
+    "origin": "синтетическое семейство f10"
+  },
+  {
+    "submission_id": "lab2-030",
+    "assignment_id": "vowels",
+    "family_id": "f10",
+    "parent_id": "lab2-028",
+    "transformation": "фильтрация в списке",
+    "origin": "синтетическое семейство f10"
+  },
+  {
+    "submission_id": "lab2-031",
+    "assignment_id": "vowels",
+    "family_id": "f11",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "синтетическое семейство f11"
+  },
+  {
+    "submission_id": "lab2-032",
+    "assignment_id": "vowels",
+    "family_id": "f11",
+    "parent_id": "lab2-031",
+    "transformation": "формат",
+    "origin": "синтетическое семейство f11"
+  },
+  {
+    "submission_id": "lab2-033",
+    "assignment_id": "vowels",
+    "family_id": "f11",
+    "parent_id": "lab2-031",
+    "transformation": "развёртывание суммы",
+    "origin": "синтетическое семейство f11"
+  },
+  {
+    "submission_id": "lab2-034",
+    "assignment_id": "vowels",
+    "family_id": "f12",
+    "parent_id": null,
+    "transformation": "исходное решение",
+    "origin": "синтетическое семейство f12"
+  },
+  {
+    "submission_id": "lab2-035",
+    "assignment_id": "vowels",
+    "family_id": "f12",
+    "parent_id": "lab2-034",
+    "transformation": "копия",
+    "origin": "синтетическое семейство f12"
+  },
+  {
+    "submission_id": "lab2-036",
+    "assignment_id": "vowels",
+    "family_id": "f12",
+    "parent_id": "lab2-034",
+    "transformation": "регулярное выражение вместо translate",
+    "origin": "синтетическое семейство f12"
+  }
+]

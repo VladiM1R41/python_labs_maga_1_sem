@@ -1,0 +1,16 @@
+[
+  {
+    "assignment_id": "squares",
+    "allowed_template": "from typing import Iterable",
+    "requirements": [
+      "solve(values) суммирует квадраты неотрицательных целых чисел из итерируемого объекта."
+    ]
+  },
+  {
+    "assignment_id": "vowels",
+    "allowed_template": "import re",
+    "requirements": [
+      "solve(text) считает английские гласные a,e,i,o,u в строке ASCII без учёта регистра."
+    ]
+  }
+]
