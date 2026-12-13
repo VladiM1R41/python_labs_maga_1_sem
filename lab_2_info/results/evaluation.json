@@ -1,0 +1,312 @@
+{
+  "report_version": "d34685261f98fac85606b433e6b3a259a7ceab0dfc2da3caafb2123e8a0198d2",
+  "config": {
+    "squares": {
+      "templates": [
+        "from typing import Iterable"
+      ],
+      "template_version": "1",
+      "analyzer_version": "token-jaccard-1",
+      "n": 3
+    },
+    "vowels": {
+      "templates": [
+        "import re"
+      ],
+      "template_version": "1",
+      "analyzer_version": "token-jaccard-1",
+      "n": 3
+    }
+  },
+  "corpus_hash": "b9d6a771c424017b61328191ec8f707499679050ee148d53f3edf27fc160945f",
+  "split": {
+    "seed": 42,
+    "tune": [
+      "f01",
+      "f05",
+      "f06",
+      "f08",
+      "f09",
+      "f12"
+    ],
+    "test": [
+      "f02",
+      "f03",
+      "f04",
+      "f07",
+      "f10",
+      "f11"
+    ]
+  },
+  "labels_hash": "2dec0c01acb9ecd5b52b908199b3a5d207f972cf7f0965cb322bf8636a0dffb3",
+  "origin_hash": "8a634626f390e532744194b74eb5e401b80f8f59ab35e8431a64bde4e8e93e42",
+  "threshold": 0.3,
+  "evaluation_version": "1",
+  "tune": {
+    "index": {
+      "version": "c0ce75b0d5fc5157ad33296dc767309606ed15826a70dfad09ff3c2c28670471",
+      "implementation": "inverted-1",
+      "config_hash": "a4d9a6fd6fed314127bf8a1032e10d064573a82fa284d081c3a2eb8f68d53349",
+      "corpus_hash": "5397ba0a7e045c809a8751f59965e5362a1c6294dca01fca2f8a83bb1ad999e9",
+      "documents": 18,
+      "unique_features": 186,
+      "postings": 431
+    },
+    "full_scan": {
+      "comparisons": 72,
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "tn": 54,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "undefined": 0,
+      "undefined_rate": 0.0,
+      "positive_undefined": 0,
+      "recall_all_positives": 1.0
+    },
+    "inverted_index": {
+      "comparisons": 42,
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "tn": 54,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "undefined": 0,
+      "undefined_rate": 0.0,
+      "positive_undefined": 0,
+      "recall_all_positives": 1.0
+    },
+    "retrieval": {
+      "positive_reference": 42,
+      "candidates": 42,
+      "missing": 0,
+      "candidate_recall": 1.0,
+      "loss_percent": 0.0
+    },
+    "same_scores": true,
+    "same_top_5": true,
+    "errors": []
+  },
+  "test": {
+    "index": {
+      "version": "0b680200fb77da1da6367d2264c37a8d11a9756a5f5a11fc96c2efd072925598",
+      "implementation": "inverted-1",
+      "config_hash": "a4d9a6fd6fed314127bf8a1032e10d064573a82fa284d081c3a2eb8f68d53349",
+      "corpus_hash": "f8841350b1b1033b25d15806e1687364b5624383dad88bb1feaa19e4ddb9655c",
+      "documents": 18,
+      "unique_features": 208,
+      "postings": 414
+    },
+    "full_scan": {
+      "comparisons": 72,
+      "tp": 10,
+      "fp": 4,
+      "fn": 8,
+      "tn": 50,
+      "precision": 0.7142857142857143,
+      "recall": 0.5555555555555556,
+      "f1": 0.625,
+      "undefined": 0,
+      "undefined_rate": 0.0,
+      "positive_undefined": 0,
+      "recall_all_positives": 0.5555555555555556
+    },
+    "inverted_index": {
+      "comparisons": 45,
+      "tp": 10,
+      "fp": 4,
+      "fn": 8,
+      "tn": 50,
+      "precision": 0.7142857142857143,
+      "recall": 0.5555555555555556,
+      "f1": 0.625,
+      "undefined": 0,
+      "undefined_rate": 0.0,
+      "positive_undefined": 0,
+      "recall_all_positives": 0.5555555555555556
+    },
+    "retrieval": {
+      "positive_reference": 45,
+      "candidates": 45,
+      "missing": 0,
+      "candidate_recall": 1.0,
+      "loss_percent": 0.0
+    },
+    "same_scores": true,
+    "same_top_5": true,
+    "errors": [
+      {
+        "method": "full_scan",
+        "left_id": "lab2-004",
+        "right_id": "lab2-006",
+        "score": 0.06666666666666667,
+        "kind": "FN"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-004",
+        "right_id": "lab2-006",
+        "score": 0.06666666666666667,
+        "kind": "FN"
+      },
+      {
+        "method": "full_scan",
+        "left_id": "lab2-005",
+        "right_id": "lab2-006",
+        "score": 0.06666666666666667,
+        "kind": "FN"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-005",
+        "right_id": "lab2-006",
+        "score": 0.06666666666666667,
+        "kind": "FN"
+      },
+      {
+        "method": "full_scan",
+        "left_id": "lab2-019",
+        "right_id": "lab2-021",
+        "score": 0.26666666666666666,
+        "kind": "FN"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-019",
+        "right_id": "lab2-021",
+        "score": 0.26666666666666666,
+        "kind": "FN"
+      },
+      {
+        "method": "full_scan",
+        "left_id": "lab2-019",
+        "right_id": "lab2-031",
+        "score": 0.41379310344827586,
+        "kind": "FP"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-019",
+        "right_id": "lab2-031",
+        "score": 0.41379310344827586,
+        "kind": "FP"
+      },
+      {
+        "method": "full_scan",
+        "left_id": "lab2-019",
+        "right_id": "lab2-032",
+        "score": 0.41379310344827586,
+        "kind": "FP"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-019",
+        "right_id": "lab2-032",
+        "score": 0.41379310344827586,
+        "kind": "FP"
+      },
+      {
+        "method": "full_scan",
+        "left_id": "lab2-020",
+        "right_id": "lab2-021",
+        "score": 0.26666666666666666,
+        "kind": "FN"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-020",
+        "right_id": "lab2-021",
+        "score": 0.26666666666666666,
+        "kind": "FN"
+      },
+      {
+        "method": "full_scan",
+        "left_id": "lab2-020",
+        "right_id": "lab2-031",
+        "score": 0.41379310344827586,
+        "kind": "FP"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-020",
+        "right_id": "lab2-031",
+        "score": 0.41379310344827586,
+        "kind": "FP"
+      },
+      {
+        "method": "full_scan",
+        "left_id": "lab2-020",
+        "right_id": "lab2-032",
+        "score": 0.41379310344827586,
+        "kind": "FP"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-020",
+        "right_id": "lab2-032",
+        "score": 0.41379310344827586,
+        "kind": "FP"
+      },
+      {
+        "method": "full_scan",
+        "left_id": "lab2-028",
+        "right_id": "lab2-030",
+        "score": 0.1724137931034483,
+        "kind": "FN"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-028",
+        "right_id": "lab2-030",
+        "score": 0.1724137931034483,
+        "kind": "FN"
+      },
+      {
+        "method": "full_scan",
+        "left_id": "lab2-029",
+        "right_id": "lab2-030",
+        "score": 0.1724137931034483,
+        "kind": "FN"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-029",
+        "right_id": "lab2-030",
+        "score": 0.1724137931034483,
+        "kind": "FN"
+      },
+      {
+        "method": "full_scan",
+        "left_id": "lab2-031",
+        "right_id": "lab2-033",
+        "score": 0.17391304347826086,
+        "kind": "FN"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-031",
+        "right_id": "lab2-033",
+        "score": 0.17391304347826086,
+        "kind": "FN"
+      },
+      {
+        "method": "full_scan",
+        "left_id": "lab2-032",
+        "right_id": "lab2-033",
+        "score": 0.17391304347826086,
+        "kind": "FN"
+      },
+      {
+        "method": "inverted_index",
+        "left_id": "lab2-032",
+        "right_id": "lab2-033",
+        "score": 0.17391304347826086,
+        "kind": "FN"
+      }
+    ]
+  }
+}

@@ -1,0 +1,326 @@
+{
+  "environment": {
+    "python": "3.12.4",
+    "os": "Windows 11 x64",
+    "cpu": "Intel64 Family 6 Model 165",
+    "pydantic": "2.14.4"
+  },
+  "seed": 42,
+  "k": 5,
+  "query_count": 20,
+  "repeats": 3,
+  "config": {
+    "squares": {
+      "templates": [
+        "from typing import Iterable"
+      ],
+      "template_version": "1",
+      "analyzer_version": "token-jaccard-1",
+      "n": 3
+    },
+    "vowels": {
+      "templates": [
+        "import re"
+      ],
+      "template_version": "1",
+      "analyzer_version": "token-jaccard-1",
+      "n": 3
+    }
+  },
+  "runs": [
+    {
+      "size": 100,
+      "queries": [
+        "load-82",
+        "load-21",
+        "load-11",
+        "load-94",
+        "load-40",
+        "load-37",
+        "load-34",
+        "load-24",
+        "load-20",
+        "load-87",
+        "load-71",
+        "load-19",
+        "load-77",
+        "load-58",
+        "load-12",
+        "load-33",
+        "load-35",
+        "load-67",
+        "load-79",
+        "load-73"
+      ],
+      "index": {
+        "version": "c87d2adaad88abf8717e2e076ab5005a2ae8f860ddff4b45d4a7c7bd233d908b",
+        "implementation": "inverted-1",
+        "config_hash": "a4d9a6fd6fed314127bf8a1032e10d064573a82fa284d081c3a2eb8f68d53349",
+        "corpus_hash": "8f0fdbafcefdb665648e9e39da6ea5c6e1f5ccafa1f0aedc43f410e5a0ca1a02",
+        "documents": 100,
+        "unique_features": 513,
+        "postings": 2030
+      },
+      "preparation": {
+        "seconds": [
+          0.0201080999977421,
+          0.019417300005443394,
+          0.019439200004853774
+        ],
+        "median_seconds": 0.019439200004853774,
+        "peak_bytes": [
+          729353,
+          729231,
+          732882
+        ],
+        "median_peak_bytes": 729353
+      },
+      "build_index": {
+        "seconds": [
+          0.0007293000016943552,
+          0.0005659000016748905,
+          0.0005460000029415824
+        ],
+        "median_seconds": 0.0005659000016748905,
+        "peak_bytes": [
+          89877,
+          89845,
+          89837
+        ],
+        "median_peak_bytes": 89845
+      },
+      "full_scan": {
+        "seconds": [
+          0.0045842999970773235,
+          0.00424850000126753,
+          0.0042280000052414834
+        ],
+        "median_seconds": 0.00424850000126753,
+        "peak_bytes": [
+          111256,
+          111256,
+          111256
+        ],
+        "median_peak_bytes": 111256,
+        "comparisons": 980
+      },
+      "inverted_index": {
+        "seconds": [
+          0.003947299999708775,
+          0.0038942999963182956,
+          0.003968199998780619
+        ],
+        "median_seconds": 0.003947299999708775,
+        "peak_bytes": [
+          111256,
+          111256,
+          111256
+        ],
+        "median_peak_bytes": 111256,
+        "comparisons": 682
+      },
+      "speedup": 1.0763053230261133,
+      "same_top_5": true,
+      "positive_reference": 682,
+      "missing": 0,
+      "candidate_recall": 1.0,
+      "loss_percent": 0.0
+    },
+    {
+      "size": 1000,
+      "queries": [
+        "load-688",
+        "load-200",
+        "load-120",
+        "load-782",
+        "load-351",
+        "load-323",
+        "load-303",
+        "load-226",
+        "load-778",
+        "load-192",
+        "load-721",
+        "load-781",
+        "load-920",
+        "load-600",
+        "load-179",
+        "load-642",
+        "load-488",
+        "load-127",
+        "load-125",
+        "load-184"
+      ],
+      "index": {
+        "version": "4075998edc11a3fb871202a250471a52e022414af81ce6ef2f2fd7a887e37862",
+        "implementation": "inverted-1",
+        "config_hash": "a4d9a6fd6fed314127bf8a1032e10d064573a82fa284d081c3a2eb8f68d53349",
+        "corpus_hash": "5a8408218f7369daa15ad06606e34debaab6617845cb1ecab32ece56b8ba76cd",
+        "documents": 1000,
+        "unique_features": 1099,
+        "postings": 20097
+      },
+      "preparation": {
+        "seconds": [
+          0.19985369999631075,
+          0.20221719999972265,
+          0.20338310000079218
+        ],
+        "median_seconds": 0.20221719999972265,
+        "peak_bytes": [
+          7814896,
+          7753415,
+          7645091
+        ],
+        "median_peak_bytes": 7753415
+      },
+      "build_index": {
+        "seconds": [
+          0.007245200002216734,
+          0.006584200003999285,
+          0.006497599999420345
+        ],
+        "median_seconds": 0.006584200003999285,
+        "peak_bytes": [
+          425541,
+          425509,
+          425501
+        ],
+        "median_peak_bytes": 425509
+      },
+      "full_scan": {
+        "seconds": [
+          0.030891499998688232,
+          0.029015799998887815,
+          0.029267099998833146
+        ],
+        "median_seconds": 0.029267099998833146,
+        "peak_bytes": [
+          111896,
+          111896,
+          111896
+        ],
+        "median_peak_bytes": 111896,
+        "comparisons": 9980
+      },
+      "inverted_index": {
+        "seconds": [
+          0.02367930000036722,
+          0.026930599997285753,
+          0.03019789999962086
+        ],
+        "median_seconds": 0.026930599997285753,
+        "peak_bytes": [
+          146278,
+          146278,
+          146278
+        ],
+        "median_peak_bytes": 146278,
+        "comparisons": 5592
+      },
+      "speedup": 1.0867600425457613,
+      "same_top_5": true,
+      "positive_reference": 5592,
+      "missing": 0,
+      "candidate_recall": 1.0,
+      "loss_percent": 0.0
+    },
+    {
+      "size": 5000,
+      "queries": [
+        "load-1819",
+        "load-1181",
+        "load-3025",
+        "load-2803",
+        "load-2643",
+        "load-2026",
+        "load-1753",
+        "load-519",
+        "load-1639",
+        "load-852",
+        "load-4108",
+        "load-1231",
+        "load-1217",
+        "load-1689",
+        "load-261",
+        "load-2712",
+        "load-4723",
+        "load-937",
+        "load-1193",
+        "load-636"
+      ],
+      "index": {
+        "version": "efac985aa5f40596c27f8aae36421fef4bb1e41108ee26c8cc9b20073df14a90",
+        "implementation": "inverted-1",
+        "config_hash": "a4d9a6fd6fed314127bf8a1032e10d064573a82fa284d081c3a2eb8f68d53349",
+        "corpus_hash": "785f6028196d1c84c8f1a29460eba5777e9325431194d5dcdc28e3c159c8daee",
+        "documents": 5000,
+        "unique_features": 1099,
+        "postings": 100860
+      },
+      "preparation": {
+        "seconds": [
+          1.0391087000025436,
+          1.0147179000050528,
+          1.0063452000031248
+        ],
+        "median_seconds": 1.0147179000050528,
+        "peak_bytes": [
+          38776724,
+          38518036,
+          38609725
+        ],
+        "median_peak_bytes": 38609725
+      },
+      "build_index": {
+        "seconds": [
+          0.037138299994694535,
+          0.036494200001470745,
+          0.03668039999320172
+        ],
+        "median_seconds": 0.03668039999320172,
+        "peak_bytes": [
+          1673445,
+          1673413,
+          1673405
+        ],
+        "median_peak_bytes": 1673413
+      },
+      "full_scan": {
+        "seconds": [
+          0.18992810000054305,
+          0.1920218000013847,
+          0.19476609999401262
+        ],
+        "median_seconds": 0.1920218000013847,
+        "peak_bytes": [
+          113432,
+          113432,
+          113432
+        ],
+        "median_peak_bytes": 113432,
+        "comparisons": 49980
+      },
+      "inverted_index": {
+        "seconds": [
+          0.17895380000118166,
+          0.21220970000285888,
+          0.1589758999980404
+        ],
+        "median_seconds": 0.17895380000118166,
+        "peak_bytes": [
+          269382,
+          269382,
+          269382
+        ],
+        "median_peak_bytes": 269382,
+        "comparisons": 29772
+      },
+      "speedup": 1.073024434240104,
+      "same_top_5": true,
+      "positive_reference": 29772,
+      "missing": 0,
+      "candidate_recall": 1.0,
+      "loss_percent": 0.0
+    }
+  ]
+}
