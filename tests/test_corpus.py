@@ -1,16 +1,38 @@
 import json
+from contextlib import contextmanager
 from pathlib import Path
 from shutil import copytree
 
 import pytest
 
 from school_lab.memory_source import InMemorySource
-from school_lab.sources import JSONLSource
+from school_lab.sources import JSONLSource, SourceRecord
 from school_similarity.application import compare_corpus
 from school_similarity.config import Config, load_configs
 from school_similarity.cache import FeatureCache
 from school_similarity.corpus import Issue, load_documents, load_samples, stream
 from school_similarity.service import SimilarityService
+
+
+def test_stream_yields_before_reading_second_record(raw_submission):
+    events = []
+
+    class Source:
+        @contextmanager
+        def open(self):
+            def records():
+                yield SourceRecord(1, raw_submission)
+                events.append("second")
+
+            try:
+                yield records()
+            finally:
+                events.append("closed")
+
+    iterator = stream(Source(), {"assignment-01": Config()}, FeatureCache())
+    assert next(iterator).positions and not events
+    iterator.close()
+    assert events == ["closed"]
 
 
 def test_stream_errors_and_duplicates(raw_submission):
@@ -46,6 +68,7 @@ def test_split_and_template_labels(data_dir):
     docs = load_documents(data / "submissions.jsonl", load_configs(data))
     tune, test = load_samples(data, docs)
     assert len(docs) == 36 and not tune.documents.keys() & test.documents.keys()
+    assert all(not d.error for d in docs.values())
     assert len(tune.pairs) == len(test.pairs) == 72
     for sample in tune, test:
         controls = [p for p in sample.pairs if p.template_only]

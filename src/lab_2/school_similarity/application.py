@@ -15,9 +15,10 @@ def write_json(path: Path, value: object) -> None:
                     encoding="utf-8", newline="\n")
 
 
-def compare_corpus(data: Path, configs: dict[str, Config], output: Path) -> int:
+def compare_corpus(data: Path, configs: dict[str, Config], output: Path,
+                   threshold: float | None = None) -> int:
     docs = load_documents(data / "submissions.jsonl", configs)
-    service = SimilarityService(docs)
+    service = SimilarityService(docs, threshold=threshold)
     if any((data / name).exists() for name in ("splits.json", "pairs.jsonl", "provenance.json")):
         samples = load_samples(data, docs)
         ids = ((p.left_id, p.right_id) for sample in samples for p in sample.pairs)
@@ -29,6 +30,7 @@ def compare_corpus(data: Path, configs: dict[str, Config], output: Path) -> int:
     with output.open("w", encoding="utf-8", newline="\n") as stream:
         for a, b in ids:
             row = service.compare(a, b)
-            stream.write(json.dumps(asdict(row), ensure_ascii=False, allow_nan=False) + "\n")
+            record = {**asdict(row), "threshold": threshold}
+            stream.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")
             count += 1
     return count
