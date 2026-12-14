@@ -8,7 +8,7 @@
 |---|---|---|---|
 | ЛР 1. Приём работ и расширяемые анализаторы | [Запуск](lab_1_info/README.md) · [Отчёт](lab_1_info/REPORT.md) · [Использование ИИ](lab_1_info/AI_USAGE.md) | [school_lab](src/lab_1/school_lab/) | [lab-1](https://github.com/VladiM1R41/python_labs_maga_1_sem/tree/lab-1) |
 | ЛР 2. Анализ сходства и оценка качества | [Запуск](lab_2_info/README.md) · [Отчёт](lab_2_info/REPORT.md) · [Использование ИИ](lab_2_info/AI_USAGE.md) | [school_similarity](src/lab_2/school_similarity/) | [lab-2](https://github.com/VladiM1R41/python_labs_maga_1_sem/tree/lab-2) |
-| ЛР 3. Конкурентная обработка и состояние системы | [Запуск](lab_3_info/README.md) · [Отчёт](lab_3_info/REPORT.md) · [Использование ИИ](lab_3_info/AI_USAGE.md) | [school_backend](src/lab_3/school_backend/) | `lab-3` |
+| ЛР 3. Конкурентная обработка и состояние системы | [Запуск](lab_3_info/README.md) · [Отчёт](lab_3_info/REPORT.md) · [Использование ИИ](lab_3_info/AI_USAGE.md) | [school_backend](src/lab_3/school_backend/) | [lab-3] |
 
 Тег `lab-1` сохраняет структуру проекта на момент сдачи. В текущей версии исходники сгруппированы по лабораторным в [src/](src/). Все работы используют общие [тесты](tests/), [учебные данные](data/) и [настройки сборки](pyproject.toml).
 
