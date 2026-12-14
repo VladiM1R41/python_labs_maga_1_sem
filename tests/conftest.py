@@ -26,3 +26,7 @@ def repository() -> InMemorySubmissionRepository:
 @pytest.fixture
 def adapter(repository: InMemorySubmissionRepository) -> BackendAdapter:
     return BackendAdapter(SubmissionService(repository))
+
+
+def pytest_addoption(parser):
+    parser.addoption("--postgres", action="store_true", help="Проверить БД во временных схемах PostgreSQL")
