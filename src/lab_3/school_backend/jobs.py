@@ -58,6 +58,8 @@ class AnalysisJob:
     finished_at: datetime | None = None
     error_code: str | None = None
     error_message: str | None = None
+    correlation_id: str | None = field(default_factory=lambda: str(uuid4()))
+    deadline_at: datetime | None = None
     config_snapshot: dict[str, object] = field(default_factory=dict, hash=False, repr=False)
 
     @property
