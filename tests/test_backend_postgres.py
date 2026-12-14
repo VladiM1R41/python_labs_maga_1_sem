@@ -40,7 +40,7 @@ async def test_migrations(engine):
 
     async with engine.begin() as conn:
         original = await conn.run_sync(tables)
-        assert original == {"submissions", "analysis_jobs", "analysis_reports", "job_attempts"}
+        assert original == {"submissions", "analysis_jobs", "analysis_reports", "job_attempts", "teacher_decisions"}
         await conn.run_sync(migrate, "base")
         assert not await conn.run_sync(tables)
         await conn.run_sync(migrate)
@@ -243,3 +243,41 @@ async def test_restart_after_storage_failure(repo, catalog, raw_submission, monk
             assert restored.job_id == job.job_id and restored.status == Status.SUCCEEDED
             assert runner.started.qsize() == 1
             assert len(await restarted.get_reports(sid)) == 1
+
+
+async def test_upgrade_from_lab3(engine, catalog, raw_submission):
+    from alembic.autogenerate import compare_metadata
+    from alembic.migration import MigrationContext
+    from sqlalchemy import insert
+
+    from school_backend.analysis import analyze
+    from school_backend.tables import jobs, metadata, reports, submissions
+    from school_lab.validation import parse_submission
+
+    item = parse_submission(raw_submission)
+    request = catalog.prepare(item, "length")
+    report = analyze(request)
+    job = AnalysisJob(item.submission_id, report.submission_hash, "length", report.analyzer_version,
+                      report.config_hash, "owner", "old-key", 1)
+    final = job.transition(Status.RUNNING).transition(Status.SUCCEEDED)
+    fields = asdict(final)
+    for name in ("deadline_at", "correlation_id"):
+        fields.pop(name)
+    async with engine.begin() as conn:
+        await conn.run_sync(migrate, "base")
+        await conn.run_sync(migrate, "0002")
+        await conn.execute(insert(submissions).values(submission_id=item.submission_id,
+                           submission_hash=report.submission_hash, payload=asdict(item)))
+        await conn.execute(insert(jobs).values(**fields))
+        await conn.execute(insert(reports).values(report_id=report.report_id, job_id=job.job_id,
+                                                   payload=asdict(report)))
+        await conn.run_sync(migrate)
+        await conn.run_sync(migrate)
+        def compare(connection):
+            return compare_metadata(MigrationContext.configure(connection), metadata)
+        assert not await conn.run_sync(compare)
+    repo = PostgresRepository(async_sessionmaker(engine))
+    assert await repo.submission(item.submission_id) == item
+    assert (await repo.lookup("owner", "old-key")) == replace(final, correlation_id=job.job_id)
+    assert await repo.reports(item.submission_id) == [report]
+    assert await repo.attempts(job.job_id) == []

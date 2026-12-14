@@ -1,5 +1,6 @@
 from typing import Protocol
 
+from school_reliability.decisions import TeacherDecision
 from school_reliability.history import JobAttempt
 
 from school_lab.acceptance import InMemorySubmissionRepository, SubmissionService
@@ -11,6 +12,10 @@ from .jobs import AnalysisJob, JobError, Status
 
 class Repository(Protocol):
     persistent: bool
+
+    async def report_owner(self, report_id: str) -> Submission: ...
+    async def add_decision(self, decision: TeacherDecision) -> None: ...
+    async def history(self, report_id: str) -> list[TeacherDecision]: ...
 
     async def recover(self) -> list[AnalysisJob]: ...
     async def ping(self) -> bool: ...
@@ -39,6 +44,7 @@ class MemoryRepository:
         self._jobs: dict[str, AnalysisJob] = {}
         self._reports: dict[str, AnalysisReport] = {}
         self._attempts: dict[str, list[JobAttempt]] = {}
+        self._decisions: dict[str, TeacherDecision] = {}
         self._keys: dict[tuple[str, str], str] = {}
 
     async def accept(self, submission: Submission) -> Acceptance:
@@ -92,6 +98,20 @@ class MemoryRepository:
     async def reports(self, key: str) -> list[AnalysisReport]:
         await self.submission(key)
         return [r for r in self._reports.values() if r.submission_id == key]
+
+    async def report_owner(self, report_id: str) -> Submission:
+        for report in self._reports.values():
+            if report.report_id == report_id:
+                return await self.submission(report.submission_id)
+        raise JobError("not_found", "Отчёт не найден")
+
+    async def add_decision(self, decision: TeacherDecision) -> None:
+        await self.report_owner(decision.report_id)
+        self._decisions.setdefault(decision.decision_id, decision)
+
+    async def history(self, report_id: str) -> list[TeacherDecision]:
+        return sorted((d for d in self._decisions.values() if d.report_id == report_id),
+                      key=lambda d: (d.created_at, d.decision_id))
 
     async def ping(self) -> bool:
         return True

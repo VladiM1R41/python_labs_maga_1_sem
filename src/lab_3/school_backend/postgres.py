@@ -11,10 +11,11 @@ from school_lab.models import Acceptance, Submission
 from school_lab.reports import AnalysisReport
 from school_lab.validation import parse_submission
 
+from school_reliability.decisions import TeacherDecision
 from school_reliability.history import JobAttempt
 
 from .jobs import AnalysisJob, JobError, Status
-from .tables import attempts, jobs, reports, submissions
+from .tables import attempts, decisions, jobs, reports, submissions
 
 _report = TypeAdapter(AnalysisReport)
 
@@ -180,3 +181,23 @@ class PostgresRepository:
             submissions.c.payload["assignment_id"].astext.in_(assignments))
         async with self.sessions() as session:
             return [(s, float(t) if t is not None else None, n) for s, t, n in await session.execute(query)]
+
+    async def report_owner(self, report_id: str) -> Submission:
+        query = sa.select(jobs.c.submission_id).select_from(reports.join(jobs)).where(
+            reports.c.report_id == report_id)
+        async with self.sessions() as session:
+            key = await session.scalar(query)
+        if key is None:
+            raise JobError("not_found", "Отчёт не найден")
+        return await self.submission(key)
+
+    async def add_decision(self, decision: TeacherDecision) -> None:
+        async with self.sessions.begin() as session:
+            await session.execute(insert(decisions).values(**asdict(decision)).on_conflict_do_nothing(
+                index_elements=[decisions.c.decision_id]))
+
+    async def history(self, report_id: str) -> list[TeacherDecision]:
+        query = sa.select(decisions).where(decisions.c.report_id == report_id).order_by(
+            decisions.c.created_at, decisions.c.decision_id)
+        async with self.sessions() as session:
+            return [TeacherDecision(**row) for row in (await session.execute(query)).mappings()]

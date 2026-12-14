@@ -1,5 +1,3 @@
-"""Alembic использует настройки приложения или соединение тестовой схемы."""
-
 import asyncio
 
 from alembic import context

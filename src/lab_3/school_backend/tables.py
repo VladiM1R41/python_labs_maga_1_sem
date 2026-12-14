@@ -61,3 +61,17 @@ attempts = sa.Table(
     sa.CheckConstraint("status IN ('running','succeeded','failed','cancelled','timed_out')",
                        name="execution_status"),
 )
+
+decisions = sa.Table(
+    "teacher_decisions", metadata,
+    sa.Column("decision_id", sa.Text, primary_key=True),
+    sa.Column("report_id", sa.Text, sa.ForeignKey("analysis_reports.report_id"), nullable=False, index=True),
+    sa.Column("teacher_id", sa.Text, nullable=False),
+    sa.Column("outcome", sa.Text, nullable=False),
+    sa.Column("rationale", sa.Text),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    sa.CheckConstraint("outcome IN ('no_issue','needs_clarification','policy_violation')",
+                       name="known_outcome"),
+    sa.CheckConstraint("outcome <> 'policy_violation' OR coalesce(rationale, '') ~ '[^[:space:]]'",
+                       name="violation_reason"),
+)
