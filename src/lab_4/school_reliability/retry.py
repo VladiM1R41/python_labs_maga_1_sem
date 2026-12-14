@@ -1,4 +1,3 @@
-"""Политика для операций, повтор которых безопасен."""
 import asyncio
 import random
 from collections.abc import Awaitable, Callable

@@ -76,3 +76,26 @@ async def test_live_during_recovery(data_dir, monkeypatch):
                 assert (await api.get("/health/ready")).status_code == 200
         finally:
             gate.set()
+
+
+async def test_unreachable_postgres(data_dir):
+    import socket
+
+    pytest.importorskip("asyncpg")
+    from sqlalchemy import URL
+
+    from school_backend.database import database_sessions
+    from school_backend.postgres import PostgresRepository
+
+    # Порт занят нашим сокетом, который не принимает подключения.
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        url = URL.create("postgresql+asyncpg", host="127.0.0.1", port=sock.getsockname()[1])
+        async with database_sessions(url) as sessions:
+            service = JobService(PostgresRepository(sessions), Catalog.load(data_dir),
+                                 policy=RetryPolicy(max_attempts=1))
+            app = create_app(service, {})
+            async with app.router.lifespan_context(app):
+                async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as api:
+                    assert (await api.get("/health/live")).status_code == 200
+                    assert (await api.get("/health/ready")).status_code == 503

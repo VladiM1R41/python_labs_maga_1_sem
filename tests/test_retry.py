@@ -76,6 +76,48 @@ async def test_attempts_and_safe_logs(data_dir, raw_submission, failures, expect
 
 
 @pytest.mark.asyncio
+async def test_storage_retry_identifies_affected_job(data_dir, raw_submission, caplog):
+    class ReadFailure(MemoryRepository):
+        fail_next_read = False
+
+        async def save(self, job, report=None):
+            await super().save(job, report)
+            if job.submission_id == "second" and job.status == Status.RUNNING:
+                self.fail_next_read = True
+
+        async def submission(self, key):
+            if key == "second" and self.fail_next_read:
+                self.fail_next_read = False
+                raise ConnectionError("private-message")
+            return await super().submission(key)
+
+    runner = ControlledRunner()
+    policy = RetryPolicy(base_delay=0)
+    caplog.set_level(logging.WARNING, "school.jobs")
+    async with asyncio.timeout(3), JobService(ReadFailure(), Catalog.load(data_dir),
+                                              runner=runner, policy=policy) as svc:
+        for key in ("first", "second"):
+            await svc.submit({**raw_submission, "submission_id": key, "code": "private-code"})
+        first = await svc.enqueue("first", "length", user="student", idempotency_key="private-1")
+        assert await runner.started.get() == "first"
+        second = await svc.enqueue("second", "length", user="student", idempotency_key="private-2")
+        assert await runner.started.get() == "second"
+        runner.release.set()
+        await svc.wait_idle()
+        for job in (first, second):
+            assert (await svc.get_job(job.job_id)).status == Status.SUCCEEDED
+            assert len(await svc.repo.attempts(job.job_id)) == 1
+
+    assert "private" not in caplog.text
+    records = [json.loads(r.message) for r in caplog.records if r.name == "school.jobs"]
+    retry, = [rec for rec in records if rec["event"] == "storage_retry"]
+    assert retry["job_id"] == second.job_id
+    assert retry["correlation_id"] == second.correlation_id
+    assert retry["analyzer_version"] == second.analyzer_version
+    assert retry["error_code"] == "storage_unavailable" and retry["attempt_no"] == 1
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("cancel", [True, False])
 async def test_interrupt_backoff(data_dir, raw_submission, cancel):
     from school_backend.jobs import Limits
@@ -99,3 +141,19 @@ async def test_interrupt_backoff(data_dir, raw_submission, cancel):
         await svc.wait_idle()
         assert (await svc.get_job(job.job_id)).status == (Status.CANCELLED if cancel else Status.TIMED_OUT)
         assert runner.run.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_bad_python_is_a_single_diagnostic(data_dir):
+    from dataclasses import asdict
+
+    catalog = Catalog.load(data_dir)
+    item = asdict(catalog.groups["squares"][0])
+    async with JobService(MemoryRepository(), catalog) as service:
+        await service.submit({**item, "code": "def broken("})
+        job = await service.enqueue(item["submission_id"], "similarity", user="u", idempotency_key="k")
+        await service.wait_idle()
+        assert len(await service.repo.attempts(job.job_id)) == 1
+        report, = await service.get_reports(job.submission_id)
+        assert report.findings[0].kind == "processing_error"
+        assert not await service.history(report.report_id)

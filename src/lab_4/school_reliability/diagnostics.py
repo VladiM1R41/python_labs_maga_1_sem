@@ -1,4 +1,3 @@
-"""В JSON попадают только служебные поля, определённые приложением."""
 import json
 import logging
 from datetime import UTC, datetime
