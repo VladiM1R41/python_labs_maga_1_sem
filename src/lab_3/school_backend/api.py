@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import datetime
 from pathlib import Path
@@ -14,6 +15,7 @@ from school_lab.models import Submission
 from school_lab.reports import AnalysisReport
 from school_lab.validation import SubmissionInput
 
+from school_reliability.diagnostics import configure_logging
 from .analysis import Catalog
 from .auth import Principal, load_principals
 from .database import database_sessions, database_url
@@ -59,6 +61,9 @@ async def current_user(request: Request, credentials: Annotated[
 
 
 async def current_service(request: Request) -> JobService:
+    startup = getattr(request.app.state, "startup", None)
+    if startup is not None and (not startup.done() or startup.exception() is not None):
+        raise JobError("closed", "Исполнитель ещё не готов")
     return request.app.state.service
 
 
@@ -87,17 +92,26 @@ def create_app(service: JobService | None = None,
         async with AsyncExitStack() as stack:
             executor = service
             if executor is None:
+                configure_logging()
                 sessions = await stack.enter_async_context(database_sessions(database_url()))
                 executor = JobService(PostgresRepository(sessions), Catalog.load(Path("data")))
-            app.state.service = await stack.enter_async_context(executor)
-            yield
+                # Health-маршруты доступны и во время восстановления.
+                app.state.service = executor
+                app.state.startup = asyncio.create_task(stack.enter_async_context(executor))
+                try:
+                    yield
+                finally:
+                    await app.state.startup
+            else:
+                app.state.service = await stack.enter_async_context(executor)
+                yield
 
     app = FastAPI(title="Анализ учебных работ", lifespan=lifespan)
 
     @app.exception_handler(JobError)
     async def job_error(request: Request, exc: JobError) -> JSONResponse:
         status = {"unauthorized": 401, "forbidden": 403, "not_found": 404, "conflict": 409,
-                  "queue_full": 429, "closed": 503, "invalid_request": 422}.get(exc.code, 500)
+                  "queue_full": 429, "unavailable": 503, "closed": 503, "invalid_request": 422}.get(exc.code, 500)
         message = "Объект не найден" if status == 404 else str(exc)
         headers = {"WWW-Authenticate": "Bearer"} if status == 401 else {}
         return JSONResponse({"code": exc.code, "message": message}, status, headers=headers)
@@ -152,5 +166,20 @@ def create_app(service: JobService | None = None,
     @app.post("/jobs/{job_id}/cancel", response_model=JobView)
     async def cancel(job: Annotated[AnalysisJob, Depends(visible_job)], service: Service) -> AnalysisJob:
         return await service.cancel(job.job_id)
+
+    @app.get("/health/live")
+    async def live() -> dict:
+        return {"live": True}
+
+    @app.get("/health/ready")
+    async def ready(request: Request) -> JSONResponse:
+        ok = await request.app.state.service.ready()
+        return JSONResponse({"ready": ok}, 200 if ok else 503)
+
+    @app.get("/diagnostics/summary")
+    async def diagnostics(user: User, service: Service) -> dict:
+        if user.role != "teacher":
+            raise JobError("forbidden", "Требуются права преподавателя")
+        return await service.diagnostics(user.assignments)
 
     return app

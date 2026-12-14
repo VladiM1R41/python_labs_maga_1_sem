@@ -3,23 +3,19 @@
 import asyncio
 from dataclasses import asdict, replace
 from secrets import token_urlsafe
-from uuid import uuid4
 
 import pytest
-import pytest_asyncio
 
 pytest.importorskip("alembic")
 from alembic import command
 from alembic.config import Config
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import inspect, text
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from sqlalchemy.schema import CreateSchema, DropSchema
+from sqlalchemy import inspect
+from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from school_backend.analysis import Catalog
 from school_backend.api import create_app
 from school_backend.auth import Principal
-from school_backend.database import database_url
 from school_backend.jobs import AnalysisJob, JobError, Limits, Status
 from school_backend.postgres import PostgresRepository
 from school_backend.runners import ControlledRunner
@@ -38,36 +34,13 @@ def migrate(connection, revision="head"):
         command.upgrade(config, revision)
 
 
-@pytest_asyncio.fixture
-async def engine(request):
-    if not request.config.getoption("--postgres"):
-        pytest.skip("Для интеграционных проверок добавьте --postgres")
-    url = database_url()
-    schema = "test_lab3_" + uuid4().hex
-    db = create_async_engine(url, connect_args={"server_settings": {"search_path": schema}},
-                             hide_parameters=True)
-    try:
-        async with db.begin() as conn:
-            await conn.execute(CreateSchema(schema))
-            assert await conn.scalar(text("select current_schema()")) == schema
-        try:
-            async with db.begin() as conn:
-                await conn.run_sync(migrate)
-            yield db
-        finally:
-            async with db.begin() as conn:
-                await conn.execute(DropSchema(schema, cascade=True))
-    finally:
-        await db.dispose()
-
-
 async def test_migrations(engine):
     def tables(connection):
         return set(inspect(connection).get_table_names()) - {"alembic_version"}
 
     async with engine.begin() as conn:
         original = await conn.run_sync(tables)
-        assert original == {"submissions", "analysis_jobs", "analysis_reports"}
+        assert original == {"submissions", "analysis_jobs", "analysis_reports", "job_attempts"}
         await conn.run_sync(migrate, "base")
         assert not await conn.run_sync(tables)
         await conn.run_sync(migrate)
