@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!README.md
+!pyproject.toml
+!constraints.txt
+!src/
+!src/**/*.py
+!alembic.ini
+!migrations/
+!migrations/**/*.py
+!migrations/script.py.mako
+!data/
+!data/**/*.json
+!data/**/*.jsonl
+**/__pycache__/
+**/*.egg-info/
+**/.env*

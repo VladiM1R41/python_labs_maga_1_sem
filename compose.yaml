@@ -1,7 +1,7 @@
 services:
   db:
     image: postgres:17
-    container_name: school_postgres
+    container_name: ${DB_CONTAINER_NAME:-school_postgres}
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -10,6 +10,35 @@ services:
       - "${POSTGRES_HOST}:${POSTGRES_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      STUDENT_1_TOKEN: ${STUDENT_1_TOKEN:-}
+      STUDENT_2_TOKEN: ${STUDENT_2_TOKEN:-}
+      TEACHER_1_TOKEN: ${TEACHER_1_TOKEN:-}
+      TEACHER_2_TOKEN: ${TEACHER_2_TOKEN:-}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2).close()"]
+      start_period: 10s
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
   postgres_data:

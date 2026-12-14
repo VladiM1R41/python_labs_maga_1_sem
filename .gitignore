@@ -11,7 +11,6 @@ dist/
 .pgdata/
 *.log
 
-# Локальные задания и материалы лекций
 /ЛР_*.md
 /Лекция.ipynb
 /notebook.ipynb
