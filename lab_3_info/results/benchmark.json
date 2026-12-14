@@ -1,0 +1,145 @@
+{
+  "python": "3.12.4",
+  "system": "Windows",
+  "jobs": 20,
+  "limit": 3,
+  "repeats": 3,
+  "delay_seconds": 0.2,
+  "corpus_size": 1000,
+  "seed": 42,
+  "analyzer": "similarity",
+  "results": {
+    "io_serial": {
+      "median_wall_seconds": 4.071982200010098,
+      "median_throughput": 4.911612825800271,
+      "errors_total": 0,
+      "runs": [
+        {
+          "wall_seconds": 4.061272299994016,
+          "throughput": 4.924565141822543,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 4.0795278000005055,
+          "throughput": 4.902528179853934,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 4.071982200010098,
+          "throughput": 4.911612825800271,
+          "errors": 0
+        }
+      ]
+    },
+    "io_concurrent": {
+      "median_wall_seconds": 1.4178835999919102,
+      "median_throughput": 14.105530242478375,
+      "errors_total": 0,
+      "runs": [
+        {
+          "wall_seconds": 1.431399799999781,
+          "throughput": 13.972336729405063,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 1.4178835999919102,
+          "throughput": 14.105530242478375,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 1.4146360000013374,
+          "throughput": 14.137912508928864,
+          "errors": 0
+        }
+      ]
+    },
+    "cpu_serial": {
+      "median_wall_seconds": 1.5739236999943387,
+      "median_throughput": 12.707096284319208,
+      "errors_total": 0,
+      "runs": [
+        {
+          "wall_seconds": 1.5739236999943387,
+          "throughput": 12.707096284319208,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 1.5601308999903267,
+          "throughput": 12.819437138335,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 1.7832276999979513,
+          "throughput": 11.21561761295149,
+          "errors": 0
+        }
+      ]
+    },
+    "threads": {
+      "median_wall_seconds": 1.623454300002777,
+      "median_throughput": 12.319410530968312,
+      "errors_total": 0,
+      "runs": [
+        {
+          "wall_seconds": 1.623454300002777,
+          "throughput": 12.319410530968312,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 1.6809148000029381,
+          "throughput": 11.898283006351685,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 1.6064141999959247,
+          "throughput": 12.450089148894936,
+          "errors": 0
+        }
+      ]
+    },
+    "process_serial": {
+      "median_wall_seconds": 8.48597740000696,
+      "median_throughput": 2.356829279321861,
+      "errors_total": 0,
+      "runs": [
+        {
+          "wall_seconds": 9.433312599998317,
+          "throughput": 2.1201460025827585,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 8.410768499990809,
+          "throughput": 2.377903992961149,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 8.48597740000696,
+          "throughput": 2.356829279321861,
+          "errors": 0
+        }
+      ]
+    },
+    "process_concurrent": {
+      "median_wall_seconds": 3.44503389998863,
+      "median_throughput": 5.805458111766624,
+      "errors_total": 0,
+      "runs": [
+        {
+          "wall_seconds": 3.6856664000079036,
+          "throughput": 5.426427090622503,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 3.3242870999965817,
+          "throughput": 6.0163275308021875,
+          "errors": 0
+        },
+        {
+          "wall_seconds": 3.44503389998863,
+          "throughput": 5.805458111766624,
+          "errors": 0
+        }
+      ]
+    }
+  }
+}
