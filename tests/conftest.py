@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-
 from uuid import uuid4
 
 import pytest
@@ -32,6 +31,7 @@ def adapter(repository: InMemorySubmissionRepository) -> BackendAdapter:
 
 
 def pytest_addoption(parser):
+    parser.addoption("--reliability-output", help="Каталог результатов эксперимента ЛР 4")
     parser.addoption("--postgres", action="store_true", help="Проверить БД во временных схемах PostgreSQL")
 
 

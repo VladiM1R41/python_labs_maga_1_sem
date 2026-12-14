@@ -1,0 +1,412 @@
+{
+  "python": "3.12.4",
+  "system": "Windows",
+  "seed": 42,
+  "repeats": 3,
+  "batch_size": 20,
+  "max_attempts": 3,
+  "base_delay_s": 0.02,
+  "jitter": 0.2,
+  "concurrency": 3,
+  "medians": {
+    "healthy": {
+      "wall_ms": 6.907,
+      "mean_ms": 0.734
+    },
+    "one_failure": {
+      "wall_ms": 193.492,
+      "mean_ms": 27.346
+    },
+    "two_failures": {
+      "wall_ms": 519.761,
+      "mean_ms": 73.84
+    },
+    "permanent": {
+      "wall_ms": 6.849,
+      "mean_ms": 0.763
+    },
+    "exhausted": {
+      "wall_ms": 536.199,
+      "mean_ms": 76.068
+    },
+    "crash_before": {
+      "recovery_ms": 387.752
+    },
+    "crash_after": {
+      "recovery_ms": 16.058
+    }
+  },
+  "runs": {
+    "healthy": [
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 20,
+          "failed": 0,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 20,
+        "retries": 0,
+        "errors": 0,
+        "total_ms": 9.741,
+        "mean_ms": 0.487,
+        "reports": 20,
+        "wall_ms": 7.341
+      },
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 20,
+          "failed": 0,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 20,
+        "retries": 0,
+        "errors": 0,
+        "total_ms": 28.894,
+        "mean_ms": 1.445,
+        "reports": 20,
+        "wall_ms": 6.782
+      },
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 20,
+          "failed": 0,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 20,
+        "retries": 0,
+        "errors": 0,
+        "total_ms": 14.676,
+        "mean_ms": 0.734,
+        "reports": 20,
+        "wall_ms": 6.907
+      }
+    ],
+    "one_failure": [
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 20,
+          "failed": 0,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 40,
+        "retries": 20,
+        "errors": 0,
+        "total_ms": 638.162,
+        "mean_ms": 31.908,
+        "reports": 20,
+        "wall_ms": 223.942
+      },
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 20,
+          "failed": 0,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 40,
+        "retries": 20,
+        "errors": 0,
+        "total_ms": 546.925,
+        "mean_ms": 27.346,
+        "reports": 20,
+        "wall_ms": 193.461
+      },
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 20,
+          "failed": 0,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 40,
+        "retries": 20,
+        "errors": 0,
+        "total_ms": 546.387,
+        "mean_ms": 27.319,
+        "reports": 20,
+        "wall_ms": 193.492
+      }
+    ],
+    "two_failures": [
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 20,
+          "failed": 0,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 60,
+        "retries": 40,
+        "errors": 0,
+        "total_ms": 1476.795,
+        "mean_ms": 73.84,
+        "reports": 20,
+        "wall_ms": 519.761
+      },
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 20,
+          "failed": 0,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 60,
+        "retries": 40,
+        "errors": 0,
+        "total_ms": 1466.6,
+        "mean_ms": 73.33,
+        "reports": 20,
+        "wall_ms": 513.35
+      },
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 20,
+          "failed": 0,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 60,
+        "retries": 40,
+        "errors": 0,
+        "total_ms": 1508.098,
+        "mean_ms": 75.405,
+        "reports": 20,
+        "wall_ms": 527.198
+      }
+    ],
+    "permanent": [
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 0,
+          "failed": 20,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 20,
+        "retries": 0,
+        "errors": 20,
+        "total_ms": 20.011,
+        "mean_ms": 1.001,
+        "reports": 0,
+        "wall_ms": 7.416
+      },
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 0,
+          "failed": 20,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 20,
+        "retries": 0,
+        "errors": 20,
+        "total_ms": 15.258,
+        "mean_ms": 0.763,
+        "reports": 0,
+        "wall_ms": 6.849
+      },
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 0,
+          "failed": 20,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 20,
+        "retries": 0,
+        "errors": 20,
+        "total_ms": 14.004,
+        "mean_ms": 0.7,
+        "reports": 0,
+        "wall_ms": 6.792
+      }
+    ],
+    "exhausted": [
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 0,
+          "failed": 20,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 60,
+        "retries": 40,
+        "errors": 20,
+        "total_ms": 1423.531,
+        "mean_ms": 71.177,
+        "reports": 0,
+        "wall_ms": 501.135
+      },
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 0,
+          "failed": 20,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 60,
+        "retries": 40,
+        "errors": 20,
+        "total_ms": 1521.358,
+        "mean_ms": 76.068,
+        "reports": 0,
+        "wall_ms": 536.199
+      },
+      {
+        "jobs": 20,
+        "statuses": {
+          "queued": 0,
+          "running": 0,
+          "succeeded": 0,
+          "failed": 20,
+          "cancelled": 0,
+          "timed_out": 0
+        },
+        "attempts": 60,
+        "retries": 40,
+        "errors": 20,
+        "total_ms": 1594.124,
+        "mean_ms": 79.706,
+        "reports": 0,
+        "wall_ms": 561.763
+      }
+    ],
+    "crash_before": [
+      {
+        "recovery_ms": 518.238,
+        "attempts": 2,
+        "reports": 1,
+        "status": "succeeded"
+      },
+      {
+        "recovery_ms": 387.752,
+        "attempts": 2,
+        "reports": 1,
+        "status": "succeeded"
+      },
+      {
+        "recovery_ms": 375.678,
+        "attempts": 2,
+        "reports": 1,
+        "status": "succeeded"
+      }
+    ],
+    "commit_before": [
+      {
+        "computations": 1,
+        "reports": 1,
+        "status": "succeeded"
+      },
+      {
+        "computations": 1,
+        "reports": 1,
+        "status": "succeeded"
+      },
+      {
+        "computations": 1,
+        "reports": 1,
+        "status": "succeeded"
+      }
+    ],
+    "crash_after": [
+      {
+        "recovery_ms": 17.993,
+        "attempts": 1,
+        "reports": 1,
+        "status": "succeeded"
+      },
+      {
+        "recovery_ms": 16.058,
+        "attempts": 1,
+        "reports": 1,
+        "status": "succeeded"
+      },
+      {
+        "recovery_ms": 15.982,
+        "attempts": 1,
+        "reports": 1,
+        "status": "succeeded"
+      }
+    ],
+    "commit_after": [
+      {
+        "computations": 1,
+        "reports": 1,
+        "status": "succeeded"
+      },
+      {
+        "computations": 1,
+        "reports": 1,
+        "status": "succeeded"
+      },
+      {
+        "computations": 1,
+        "reports": 1,
+        "status": "succeeded"
+      }
+    ],
+    "outage": [
+      {
+        "ready_offline": false,
+        "ready_after_restart": true,
+        "reports": 1
+      },
+      {
+        "ready_offline": false,
+        "ready_after_restart": true,
+        "reports": 1
+      },
+      {
+        "ready_offline": false,
+        "ready_after_restart": true,
+        "reports": 1
+      }
+    ]
+  }
+}
