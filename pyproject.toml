@@ -22,7 +22,7 @@ backend = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["src/lab_1", "src/lab_2", "src/lab_3"]
+where = ["src/lab_1", "src/lab_2", "src/lab_3", "src/lab_4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
