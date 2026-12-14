@@ -15,6 +15,7 @@ from school_lab.models import Submission
 from school_lab.reports import AnalysisReport
 from school_lab.validation import SubmissionInput
 
+from school_reliability.decisions import Outcome, TeacherDecision
 from school_reliability.diagnostics import configure_logging
 from .analysis import Catalog
 from .auth import Principal, load_principals
@@ -27,6 +28,19 @@ from .service import JobService
 class AnalysisRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     analyzer_id: str
+
+
+class DecisionInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    outcome: Outcome
+    rationale: str | None = None
+
+
+class Feedback(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    outcome: Outcome
+    rationale: str | None
+    created_at: datetime
 
 
 class Receipt(BaseModel):
@@ -82,6 +96,19 @@ async def visible_job(job_id: str, user: User, service: Service) -> AnalysisJob:
     job = await service.get_job(job_id)
     await visible_submission(job.submission_id, user, service)
     return job
+
+
+async def visible_report(report_id: str, user: User, service: Service) -> str:
+    item = await service.report_owner(report_id)
+    if not user.can_view(item):
+        raise JobError("not_found", "Объект не найден")
+    return report_id
+
+
+async def teacher_report(report_id: Annotated[str, Depends(visible_report)], user: User) -> str:
+    if user.role != "teacher":
+        raise JobError("forbidden", "Требуются права преподавателя")
+    return report_id
 
 
 def create_app(service: JobService | None = None,
@@ -166,6 +193,26 @@ def create_app(service: JobService | None = None,
     @app.post("/jobs/{job_id}/cancel", response_model=JobView)
     async def cancel(job: Annotated[AnalysisJob, Depends(visible_job)], service: Service) -> AnalysisJob:
         return await service.cancel(job.job_id)
+
+    @app.post("/reports/{report_id}/decisions", status_code=201)
+    async def decide(report_id: Annotated[str, Depends(teacher_report)], payload: DecisionInput,
+                     user: User, service: Service) -> TeacherDecision:
+        try:
+            decision = TeacherDecision(report_id, user.user_id, payload.outcome, payload.rationale)
+        except ValueError as exc:
+            raise JobError("invalid_request", str(exc)) from None
+        await service.decide(decision)
+        return decision
+
+    @app.get("/reports/{report_id}/decisions")
+    async def history(report_id: Annotated[str, Depends(teacher_report)],
+                      service: Service) -> list[TeacherDecision]:
+        return await service.history(report_id)
+
+    @app.get("/reports/{report_id}/feedback")
+    async def feedback(report_id: Annotated[str, Depends(visible_report)], service: Service) -> Feedback | None:
+        decisions = await service.history(report_id)
+        return Feedback.model_validate(decisions[-1]) if decisions else None
 
     @app.get("/health/live")
     async def live() -> dict:

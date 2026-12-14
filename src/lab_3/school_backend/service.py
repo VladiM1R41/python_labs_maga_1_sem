@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from types import TracebackType
 from typing import Self
 
+from school_reliability.decisions import TeacherDecision
 from school_reliability.diagnostics import event, summary
 from school_reliability.history import JobAttempt
 from school_reliability.retry import RetryPolicy, transient
@@ -64,9 +65,10 @@ class JobService:
                          for i in range(self.limits.concurrency_limit)]
         return self
 
-    async def _db(self, operation, job: AnalysisJob | None = None):
+    async def _db(self, operation, job: AnalysisJob | None = None, *, job_id: str | None = None):
         def retry(number: int) -> None:
-            event("storage_retry", job, status="retrying", error="storage_unavailable", number=number)
+            event("storage_retry", job, job_id=job_id, status="retrying",
+                  error="storage_unavailable", number=number)
         try:
             return await self.policy.call(operation, retry)
         except Exception as exc:
@@ -145,7 +147,7 @@ class JobService:
                 await self._db(lambda: self.repo.insert(job), job)
             except JobError as exc:
                 if exc.code == "unavailable":
-                    self._stop_on_storage_error(job.job_id)
+                    self._stop_on_storage_error(job.job_id, job)
                 raise
             event("enqueue", job, status="queued")
             self._queue.put_nowait(job.job_id)
@@ -160,6 +162,15 @@ class JobService:
 
     async def get_reports(self, submission_id: str) -> list[AnalysisReport]:
         return await self._db(lambda: self.repo.reports(submission_id))
+
+    async def report_owner(self, report_id: str) -> Submission:
+        return await self._db(lambda: self.repo.report_owner(report_id))
+
+    async def decide(self, decision: TeacherDecision) -> None:
+        await self._db(lambda: self.repo.add_decision(decision))
+
+    async def history(self, report_id: str) -> list[TeacherDecision]:
+        return await self._db(lambda: self.repo.history(report_id))
 
     async def wait_idle(self) -> None:
         async with self._changed:
@@ -198,7 +209,7 @@ class JobService:
                 if not task.cancelling():
                     task.cancel()
                 await self._changed.wait_for(lambda: job_id not in self._active)
-                job = await self.get_job(job_id)
+                job = await self._db(lambda: self.repo.job(job_id), job)
             if job.status != Status.CANCELLED:
                 raise JobError("conflict", "Задание уже завершено")
             return job
@@ -209,7 +220,7 @@ class JobService:
         if remaining <= 0:
             raise TimeoutError
         async with asyncio.timeout(remaining) as deadline:
-            submission = await self.get_submission(job.submission_id)
+            submission = await self._db(lambda: self.repo.submission(job.submission_id), job)
             request = self.catalog.prepare(submission, job.analyzer_id)
             if (request.context.config_hash != job.config_hash
                     or submission_hash(submission) != job.submission_hash):
@@ -246,7 +257,7 @@ class JobService:
                 return report
 
     async def _start(self, key: str) -> AnalysisJob | None:
-        job = await self.get_job(key)
+        job = await self._db(lambda: self.repo.job(key), job_id=key)
         if job.status == Status.RUNNING:
             return job
         if job.status != Status.QUEUED:
@@ -257,8 +268,8 @@ class JobService:
         await self._db(lambda: self.repo.save(job), job)
         return job
 
-    def _stop_on_storage_error(self, key: str) -> None:
-        event("executor_stopped", status="unavailable", error="storage_unconfirmed", job_id=key)
+    def _stop_on_storage_error(self, key: str, job: AnalysisJob | None = None) -> None:
+        event("executor_stopped", job, status="unavailable", error="storage_unconfirmed", job_id=key)
         self._storage_failed = True
         self._open = False
         self._changed.notify_all()
@@ -290,7 +301,7 @@ class JobService:
             await self._db(lambda: self.repo.save(outcome, report), outcome)
         except Exception as exc:
             # При неизвестном результате commit сначала читаем сохранённое состояние.
-            current = await self.get_job(outcome.job_id)
+            current = await self._db(lambda: self.repo.job(outcome.job_id), outcome)
             if current.status != Status.RUNNING:
                 if current.status != outcome.status or isinstance(exc, JobError) and exc.code == "conflict":
                     raise
@@ -339,7 +350,7 @@ class JobService:
                     try:
                         await self._finish(job, task)
                     except Exception:
-                        self._stop_on_storage_error(key)
+                        self._stop_on_storage_error(key, job)
                     finally:
                         del self._active[key]
                         if not resuming:
