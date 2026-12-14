@@ -118,3 +118,48 @@ async def test_cancel_during_process_creation(data_dir, monkeypatch):
         with pytest.raises(asyncio.CancelledError):
             await task
         assert processes[0].returncode is not None
+
+
+async def test_timeout_during_cancellation_waits_for_process(data_dir, monkeypatch):
+    runner = ProcessRunner()
+    catalog = Catalog.load(data_dir)
+    request = catalog.prepare(catalog.groups["squares"][0], "length")
+    spawn = runner._spawn
+    created = asyncio.Event()
+    release = asyncio.Event()
+    process = None
+
+    async def delayed_handle():
+        nonlocal process
+        process = await spawn()
+        created.set()
+        await release.wait()
+        return process
+
+    monkeypatch.setattr(runner, "_spawn", delayed_handle)
+    deadline = asyncio.timeout(None)
+
+    async def run():
+        async with deadline:
+            return await runner.run(request)
+
+    async with asyncio.timeout(10):
+        task = asyncio.create_task(run())
+        try:
+            await created.wait()
+            # Сначала пользователь отменяет задание. Затем истекает срок,
+            # пока исполнитель ещё ждёт дескриптор уже созданного процесса.
+            task.cancel()
+            loop = asyncio.get_running_loop()
+            deadline.reschedule(loop.time())
+            loop.call_soon(release.set)
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            assert deadline.expired()
+            assert process.returncode is not None
+            assert not runner.processes
+        finally:
+            release.set()
+            if process is not None and process.returncode is None:
+                process.kill()
+                await process.communicate()

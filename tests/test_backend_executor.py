@@ -179,3 +179,65 @@ async def test_late_result_does_not_replace_cancellation(service, runner, raw_su
         await ready.wait()
         assert (await service.cancel(job.job_id)).status == Status.CANCELLED
         assert not await service.get_reports("late")
+
+
+@pytest.mark.parametrize("failure", ["read", "before_running", "after_running", "after_success", "failed"])
+async def test_storage_glitch_does_not_lose_jobs(service, runner, raw_submission, monkeypatch, failure):
+    read = service.repo.job
+    save = service.repo.save
+    injected = False
+
+    async def read_once(key):
+        nonlocal injected
+        if failure == "read" and not injected:
+            injected = True
+            raise ConnectionError
+        return await read(key)
+
+    async def write_once(job, report=None):
+        nonlocal injected
+        if not injected and ((failure == "before_running" and job.status == Status.RUNNING)
+                             or (failure == "failed" and job.status == Status.FAILED)):
+            injected = True
+            raise ConnectionError
+        await save(job, report)
+        if not injected and ((failure == "after_running" and job.status == Status.RUNNING)
+                             or (failure == "after_success" and job.status == Status.SUCCEEDED)):
+            injected = True
+            raise ConnectionError
+
+    monkeypatch.setattr(service.repo, "job", read_once)
+    monkeypatch.setattr(service.repo, "save", write_once)
+    if failure == "failed":
+        runner.fail.add("first")
+    runner.release.set()
+    async with asyncio.timeout(5), service:
+        first = await queue(service, raw_submission, "first")
+        second = await queue(service, raw_submission, "second")
+        await service.wait_idle()
+        assert injected
+        assert [runner.started.get_nowait() for _ in range(2)] == ["first", "second"]
+        assert runner.started.empty()
+        expected = Status.FAILED if failure == "failed" else Status.SUCCEEDED
+        assert (await service.get_job(first.job_id)).status == expected
+        assert len(await service.get_reports("first")) == (0 if failure == "failed" else 1)
+        assert (await service.get_job(second.job_id)).status == Status.SUCCEEDED
+        assert len(await service.get_reports("second")) == 1
+
+
+async def test_repeated_storage_failure_is_visible(service, raw_submission, monkeypatch):
+    save = service.repo.save
+
+    async def unavailable(job, report=None):
+        if job.status == Status.RUNNING:
+            raise ConnectionError
+        await save(job, report)
+
+    monkeypatch.setattr(service.repo, "save", unavailable)
+    async with asyncio.timeout(5), service:
+        await queue(service, raw_submission, "first")
+        with pytest.raises(JobError, match="хранилища"):
+            await service.wait_idle()
+        with pytest.raises(JobError) as error:
+            await queue(service, raw_submission, "second")
+        assert error.value.code == "closed"

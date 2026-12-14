@@ -1,5 +1,3 @@
-"""Подготовка неизменяемого входа для синхронных анализаторов ЛР 1 и ЛР 2."""
-
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,6 +27,9 @@ class AnalysisInput:
     corpus: tuple[Submission, ...] = ()
 
 
+TOP_K = 5
+
+
 class SimilarityAnalyzer:
     analyzer_id = "similarity"
     analyzer_version = "1.0"
@@ -52,7 +53,7 @@ class SimilarityAnalyzer:
         else:
             docs[query.submission_id] = query
             search = SimilarityService(docs, InvertedIndex(docs), self.request.threshold)
-            for match in search.top_k(query.submission_id, k=5).matches:
+            for match in search.top_k(query.submission_id, k=TOP_K).matches:
                 # Отчёт студента содержит координаты только его собственной работы.
                 evidence = tuple(m.left for m in match.evidence)
                 findings.append(Finding("similarity", match.score, evidence, match.explanation))
@@ -96,6 +97,27 @@ class Catalog:
                 corpus.append(parse_submission(record.raw))
         return cls(assignments, load_configs(lab2), tuple(corpus), threshold)
 
+    def snapshot(self, request: AnalysisInput) -> dict[str, object]:
+        """Параметры, с которыми поставлена задача. Вместо копии корпуса сохраняется его хеш."""
+        assignment = request.context.assignment
+        snapshot = {
+            "assignment_id": assignment.assignment_id,
+            "allowed_template": assignment.allowed_template,
+            "requirements": list(assignment.requirements),
+            "config_version": request.context.config_version,
+        }
+        if request.config is not None:
+            snapshot.update({
+                "templates": list(request.config.templates),
+                "template_version": request.config.template_version,
+                "method_version": request.config.analyzer_version,
+                "n": request.config.n,
+                "corpus_hash": self.hashes[assignment.assignment_id],
+                "threshold": request.threshold,
+                "k": TOP_K,
+            })
+        return snapshot
+
     def prepare(self, submission: Submission, analyzer_id: str) -> AnalysisInput:
         key = submission.assignment_id
         if key not in self.assignments or analyzer_id not in VERSIONS:
@@ -110,7 +132,7 @@ class Catalog:
             config = self.configs[key]
             corpus = self.groups[key]
             settings.update({"config": config.digest, "corpus": self.hashes[key],
-                             "threshold": str(self.threshold), "k": "5"})
+                             "threshold": str(self.threshold), "k": str(TOP_K)})
         context = AnalysisContext(self.assignments[key], config_version=stable_hash(settings))
         return AnalysisInput(submission, context, analyzer_id, version, config, self.threshold, corpus)
 

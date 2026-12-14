@@ -1,5 +1,3 @@
-"""Контракт исполнителя и допустимые переходы состояния."""
-
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -60,6 +58,7 @@ class AnalysisJob:
     finished_at: datetime | None = None
     error_code: str | None = None
     error_message: str | None = None
+    config_snapshot: dict[str, object] = field(default_factory=dict, hash=False, repr=False)
 
     @property
     def fingerprint(self) -> tuple[str, str, str]:
@@ -76,3 +75,7 @@ class AnalysisJob:
         return replace(self, status=status, finished_at=now,
                        error_code=error.code if error else None,
                        error_message=str(error) if error else None)
+
+
+def interrupted(job: AnalysisJob) -> AnalysisJob:
+    return job.transition(Status.FAILED, JobError("interrupted", "Исполнитель остановлен"))

@@ -1,5 +1,3 @@
-"""Операции хранилища. На этапе А все данные живут в пределах процесса."""
-
 from typing import Protocol
 
 from school_lab.acceptance import InMemorySubmissionRepository, SubmissionService
@@ -10,6 +8,9 @@ from .jobs import AnalysisJob, JobError, Status
 
 
 class Repository(Protocol):
+    persistent: bool
+
+    async def recover(self) -> list[str]: ...
     async def accept(self, submission: Submission) -> Acceptance: ...
     async def submission(self, key: str) -> Submission: ...
     async def job(self, job_id: str) -> AnalysisJob: ...
@@ -21,6 +22,11 @@ class Repository(Protocol):
 
 
 class MemoryRepository:
+    persistent = False
+
+    async def recover(self) -> list[str]:
+        return []
+
     def __init__(self) -> None:
         self._submissions = InMemorySubmissionRepository()
         self._service = SubmissionService(self._submissions)

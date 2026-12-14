@@ -1,5 +1,3 @@
-"""Адаптеры исполнения. Занятый слот освобождается только после завершения процесса."""
-
 import asyncio
 import os
 import sys
@@ -34,6 +32,22 @@ class ProcessRunner:
         )
 
     async def run(self, request: AnalysisInput) -> AnalysisReport:
+        # Внутренней задаче передаём отмену только один раз. Повторный cancel()
+        # (например, от тайм-аута) не должен прервать получение дескриптора и очистку.
+        operation = asyncio.create_task(self._run_process(request))
+        try:
+            return await asyncio.shield(operation)
+        except asyncio.CancelledError:
+            operation.cancel()
+            cleanup = asyncio.gather(operation, return_exceptions=True)
+            while not cleanup.done():
+                try:
+                    await asyncio.shield(cleanup)
+                except asyncio.CancelledError:
+                    continue
+            raise
+
+    async def _run_process(self, request: AnalysisInput) -> AnalysisReport:
         payload = self._input.dump_json(request)
         startup = asyncio.create_task(self._spawn())
         # При отмене во время создания процесса сначала получаем его дескриптор.
