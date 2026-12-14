@@ -33,7 +33,8 @@ def database_url(env_file: Path = Path(".env")) -> URL:
 
 @asynccontextmanager
 async def database_sessions(url: URL) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
-    engine = create_async_engine(url, hide_parameters=True)
+    engine = create_async_engine(url, hide_parameters=True, pool_pre_ping=True, pool_timeout=2,
+                                 connect_args={"timeout": 2, "command_timeout": 3})
     try:
         yield async_sessionmaker(engine, expire_on_commit=False)
     finally:

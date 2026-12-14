@@ -11,8 +11,10 @@ from school_lab.models import Acceptance, Submission
 from school_lab.reports import AnalysisReport
 from school_lab.validation import parse_submission
 
-from .jobs import AnalysisJob, JobError, Status, interrupted
-from .tables import jobs, reports, submissions
+from school_reliability.history import JobAttempt
+
+from .jobs import AnalysisJob, JobError, Status
+from .tables import attempts, jobs, reports, submissions
 
 _report = TypeAdapter(AnalysisReport)
 
@@ -79,7 +81,13 @@ class PostgresRepository:
         if job.status != Status.QUEUED:
             raise ValueError("Новая попытка должна ожидать запуска")
         async with self.sessions.begin() as session:
-            await session.execute(jobs.insert().values(**asdict(job)))
+            inserted = await session.scalar(insert(jobs).values(**asdict(job))
+                                            .on_conflict_do_nothing().returning(jobs.c.job_id))
+            if inserted is None:
+                saved = (await session.execute(sa.select(jobs).where(
+                    jobs.c.job_id == job.job_id))).mappings().one_or_none()
+                if saved is None or _job(saved) != job:
+                    raise JobError("conflict", "Повтор идентификатора")
 
     @staticmethod
     async def _update(session: AsyncSession, job: AnalysisJob) -> None:
@@ -90,7 +98,7 @@ class PostgresRepository:
         statement = jobs.update().where(
             jobs.c.job_id == job.job_id, jobs.c.status == previous,
         ).values(status=job.status, started_at=job.started_at, finished_at=job.finished_at,
-                 error_code=job.error_code, error_message=job.error_message)
+                 error_code=job.error_code, error_message=job.error_message, deadline_at=job.deadline_at)
         if await session.scalar(statement.returning(jobs.c.job_id)) is None:
             raise JobError("conflict", "Состояние задания уже изменилось")
 
@@ -99,7 +107,27 @@ class PostgresRepository:
             raise ValueError("Успешное завершение требует отчёта")
         # Одна транзакция. При сбое вставки отчёта откатится и смена статуса.
         async with self.sessions.begin() as session:
+            stored = (await session.execute(sa.select(jobs).where(
+                jobs.c.job_id == job.job_id).with_for_update())).mappings().one()
+            if _job(stored) == job:
+                if report is None:
+                    return
+                payload = await session.scalar(sa.select(reports.c.payload).where(
+                    reports.c.job_id == job.job_id))
+                if payload is not None and _report.validate_python(payload) == report:
+                    return
+                raise JobError("conflict", "У задания уже есть другой отчёт")
             await self._update(session, job)
+            if job.status == Status.RUNNING and job.started_at and job.deadline_at:
+                first = JobAttempt(job.job_id, 1, job.started_at)
+                await session.execute(attempts.insert().values(**asdict(first)))
+            elif job.status != Status.RUNNING:
+                row = (await session.execute(sa.select(attempts).where(
+                    attempts.c.job_id == job.job_id, attempts.c.status == "running"
+                ))).mappings().one_or_none()
+                if row is not None:
+                    final = JobAttempt(**row).finish(job.status, job.error_code, job.finished_at)
+                    await self._record(session, final)
             if report is not None:
                 await session.execute(reports.insert().values(
                     report_id=report.report_id, job_id=job.job_id, payload=asdict(report),
@@ -113,11 +141,42 @@ class PostgresRepository:
         async with self.sessions() as session:
             return [_report.validate_python(row) for row in await session.scalars(query)]
 
-    async def recover(self) -> list[str]:
-        """При старте единственного исполнителя восстанавливаем очередь в исходном порядке."""
+    async def recover(self) -> list[AnalysisJob]:
+        query = sa.select(jobs).where(jobs.c.status.in_([Status.RUNNING, Status.QUEUED]))
+        async with self.sessions() as session:
+            rows = await session.execute(query.order_by(jobs.c.created_at, jobs.c.job_id))
+            return [_job(row) for row in rows.mappings()]
+
+    async def ping(self) -> bool:
+        async with self.sessions() as session:
+            return await session.scalar(sa.select(1)) == 1
+
+    async def attempts(self, key: str) -> list[JobAttempt]:
+        query = sa.select(attempts).where(attempts.c.job_id == key).order_by(attempts.c.attempt_no)
+        async with self.sessions() as session:
+            return [JobAttempt(**r) for r in (await session.execute(query)).mappings()]
+
+    @staticmethod
+    async def _record(session: AsyncSession, attempt: JobAttempt) -> None:
+        key = sa.and_(attempts.c.job_id == attempt.job_id, attempts.c.attempt_no == attempt.attempt_no)
+        values = asdict(attempt)
+        if attempt.status == "running":
+            statement = insert(attempts).values(**values).on_conflict_do_nothing()
+        else:
+            statement = attempts.update().where(key, attempts.c.status == "running").values(**values)
+        if await session.scalar(statement.returning(attempts.c.attempt_no)) is None:
+            row = (await session.execute(sa.select(attempts).where(key))).mappings().one_or_none()
+            if row is None or JobAttempt(**row) != attempt:
+                raise JobError("conflict", "Состояние попытки уже изменилось")
+
+    async def record(self, attempt: JobAttempt) -> None:
         async with self.sessions.begin() as session:
-            active = await session.execute(sa.select(jobs).where(jobs.c.status == Status.RUNNING))
-            for row in active.mappings():
-                await self._update(session, interrupted(_job(row)))
-            waiting = sa.select(jobs.c.job_id).where(jobs.c.status == Status.QUEUED)
-            return list(await session.scalars(waiting.order_by(jobs.c.created_at, jobs.c.job_id)))
+            await self._record(session, attempt)
+
+    async def stats(self, assignments: tuple[str, ...]) -> list[tuple[str, float | None, int]]:
+        count = sa.select(sa.func.count()).where(attempts.c.job_id == jobs.c.job_id).scalar_subquery()
+        ms = sa.extract("epoch", jobs.c.finished_at - jobs.c.started_at) * 1000
+        query = sa.select(jobs.c.status, ms, count).select_from(jobs.join(submissions)).where(
+            submissions.c.payload["assignment_id"].astext.in_(assignments))
+        async with self.sessions() as session:
+            return [(s, float(t) if t is not None else None, n) for s, t, n in await session.execute(query)]
